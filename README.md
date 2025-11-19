@@ -1,59 +1,112 @@
-# MyShop
+# My Shop
 
-This project was generated using [Angular CLI](https://github.com/angular/angular-cli) version 20.3.9.
+A tiny but real "My Shop" front-end application built with Angular, NgRx, Angular Material, and Storybook. The app consumes a mock API (MSW) and demonstrates state management, authentication, product listing with filters, and product ratings.
 
-## Development server
+## Features
 
-To start a local development server, run:
+- **Authentication**: Login with username/password, token management with refresh flow
+- **Products List**: Paginated and sortable product list with filters (min rating, ordering)
+- **Product Rating**: View average rating and count for any product
+- **State Management**: NgRx store with auth and products slices, effects, and selectors
+- **UI Components**: Angular Material for buttons, inputs, cards, tables, and more
+- **Storybook**: Component documentation with 3+ stories showcasing presentational components
+
+## Tech Stack
+
+- Angular 20
+- NgRx (Store, Effects, DevTools)
+- Angular Material
+- Storybook
+- MSW (Mock Service Worker) for API mocking
+- TypeScript
+
+## Getting Started
+
+### Prerequisites
+
+- Node.js 20.19+ (or 22.12+)
+- npm 8+
+
+### Installation
 
 ```bash
+npm install
+```
+
+### Running the App
+
+```bash
+npm start
+# or
 ng serve
 ```
 
-Once the server is running, open your browser and navigate to `http://localhost:4200/`. The application will automatically reload whenever you modify any of the source files.
+Navigate to `http://localhost:4200/`. The app will automatically reload if you change any source files.
 
-## Code scaffolding
-
-Angular CLI includes powerful code scaffolding tools. To generate a new component, run:
+### Running Storybook
 
 ```bash
-ng generate component component-name
+npm run storybook
 ```
 
-For a complete list of available schematics (such as `components`, `directives`, or `pipes`), run:
+Storybook will start on `http://localhost:6006/` with stories for:
+- `Shop/ProductCard` - Product card component with rating display
+- `Shop/ProductsList` - Products table/list component
+- `Shop/LoginForm` - Login form component
 
-```bash
-ng generate --help
+## Project Structure
+
 ```
+src/app/
+├── components/          # Presentational components (for Storybook)
+│   ├── login-form/
+│   ├── product-card/
+│   └── products-list/
+├── pages/              # Container components (pages)
+│   ├── login-page/
+│   ├── products-page/
+│   └── product-rating-page/
+├── state/              # NgRx state management
+│   ├── auth/           # Auth slice (actions, reducer, effects, selectors)
+│   └── products/       # Products slice (actions, reducer, effects, selectors)
+├── services/           # API services
+│   └── shop-api.service.ts
+└── interceptors/       # HTTP interceptors
+    └── auth.interceptor.ts
+```
+
+## State Management
+
+The app uses NgRx for state management:
+
+- **Auth State**: Stores access/refresh tokens, loading state, and errors
+- **Products State**: Stores product list, pagination metadata, filters, and rating data
+- **Effects**: Handle API calls for login, token refresh, products loading, and rating fetching
+- **Selectors**: Provide reactive access to state slices
+
+State is located in `src/app/state/` with separate slices for auth and products.
+
+## API Endpoints (Mocked via MSW)
+
+- `POST /api/auth/token/` - Login (returns access & refresh tokens)
+- `POST /api/auth/token/refresh/` - Refresh access token
+- `GET /api/products/` - Get products list (supports pagination, filtering, sorting)
+- `GET /api/products/:id/rating/` - Get product rating
+
+Default credentials: `demo` / `demo`
 
 ## Building
 
-To build the project run:
-
 ```bash
-ng build
+npm run build
 ```
 
-This will compile your project and store the build artifacts in the `dist/` directory. By default, the production build optimizes your application for performance and speed.
+The build artifacts will be stored in the `dist/` directory.
 
-## Running unit tests
+## Development
 
-To execute unit tests with the [Karma](https://karma-runner.github.io) test runner, use the following command:
-
-```bash
-ng test
-```
-
-## Running end-to-end tests
-
-For end-to-end (e2e) testing, run:
-
-```bash
-ng e2e
-```
-
-Angular CLI does not come with an end-to-end testing framework by default. You can choose one that suits your needs.
-
-## Additional Resources
-
-For more information on using the Angular CLI, including detailed command references, visit the [Angular CLI Overview and Command Reference](https://angular.dev/tools/cli) page.
+- **App entry**: `/app` - Main app placeholder with navigation
+- **Login**: `/app/login` - Login page
+- **Products**: `/app/products` - Products list with filters
+- **Rating**: `/app/rating` - Product rating viewer
+- **Dev zone**: `/dev` - MSW endpoint testing pages
