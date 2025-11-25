@@ -10,6 +10,7 @@ import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Router } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
+import { startWith } from 'rxjs';
 import { login } from '../../state/auth/auth.actions';
 import { selectAuthLoading, selectAuthError, selectIsAuthenticated } from '../../state/auth/auth.selectors';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -28,6 +29,7 @@ import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
     MatSnackBarModule,
   ],
   template: `
+    <!-- Debug: Login page loaded -->
     <section class="auth-page">
       <div class="brand-panel">
         <div class="badge">Accès sécurisé</div>
@@ -337,9 +339,9 @@ export class LoginPageComponent {
     private router: Router,
     private destroyRef: DestroyRef,
   ) {
-    this.loading$ = this.store.select(selectAuthLoading);
+    this.loading$ = this.store.select(selectAuthLoading).pipe(startWith(false));
     this.error$ = this.store.select(selectAuthError);
-    this.isAuthenticated$ = this.store.select(selectIsAuthenticated);
+    this.isAuthenticated$ = this.store.select(selectIsAuthenticated).pipe(startWith(false));
 
     this.error$.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((error) => {
       if (error) {

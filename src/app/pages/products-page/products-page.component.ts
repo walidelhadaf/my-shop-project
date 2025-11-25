@@ -6,11 +6,13 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatButtonModule } from '@angular/material/button';
 import { MatSelectModule } from '@angular/material/select';
-import { MatTableModule } from '@angular/material/table';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatChipsModule } from '@angular/material/chips';
+import { MatIconModule } from '@angular/material/icon';
+import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { loadProducts } from '../../state/products/products.actions';
 import {
   selectProducts,
@@ -18,7 +20,10 @@ import {
   selectProductsLoading,
   selectProductsError,
 } from '../../state/products/products.selectors';
+import { addItem } from '../../state/cart/cart.actions';
 import { Product } from '../../../mocks/data';
+import { ProductCardComponent } from '../../components/product-card/product-card.component';
+import { products } from '../../../mocks/data';
 
 @Component({
   selector: 'app-products-page',
@@ -31,16 +36,22 @@ import { Product } from '../../../mocks/data';
     MatInputModule,
     MatButtonModule,
     MatSelectModule,
-    MatTableModule,
     MatProgressSpinnerModule,
     MatChipsModule,
+    MatIconModule,
+    MatSnackBarModule,
+    ProductCardComponent,
   ],
   template: `
     <div class="products-container">
-      <mat-card>
-        <mat-card-header>
-          <mat-card-title>Products</mat-card-title>
-        </mat-card-header>
+      <div class="page-header">
+        <h1>Notre Catalogue</h1>
+        @if (count$ | async; as count) {
+          <p class="product-count">{{ count }} produit{{ count > 1 ? 's' : '' }} disponible{{ count > 1 ? 's' : '' }}</p>
+        }
+      </div>
+
+      <mat-card class="filters-card">
         <mat-card-content>
           <form (ngSubmit)="onSubmit()" #filterForm="ngForm" class="filters-form">
             <div class="filters-grid">
@@ -50,33 +61,36 @@ import { Product } from '../../../mocks/data';
               </mat-form-field>
 
               <mat-form-field appearance="outline">
-                <mat-label>Page Size</mat-label>
+                <mat-label>Produits par page</mat-label>
                 <input matInput type="number" [(ngModel)]="pageSize" name="pageSize" min="1" required />
               </mat-form-field>
 
               <mat-form-field appearance="outline">
-                <mat-label>Min Rating</mat-label>
+                <mat-label>Note minimum</mat-label>
                 <input matInput type="number" [(ngModel)]="minRating" name="minRating" min="0" step="0.1" />
               </mat-form-field>
 
               <mat-form-field appearance="outline">
-                <mat-label>Ordering</mat-label>
+                <mat-label>Trier par</mat-label>
                 <mat-select [(ngModel)]="ordering" name="ordering">
-                  <mat-option value="-created_at">Newest First</mat-option>
-                  <mat-option value="created_at">Oldest First</mat-option>
-                  <mat-option value="price">Price: Low to High</mat-option>
-                  <mat-option value="-price">Price: High to Low</mat-option>
-                  <mat-option value="name">Name: A-Z</mat-option>
-                  <mat-option value="-name">Name: Z-A</mat-option>
+                  <mat-option value="-created_at">Plus récents</mat-option>
+                  <mat-option value="created_at">Plus anciens</mat-option>
+                  <mat-option value="price">Prix : croissant</mat-option>
+                  <mat-option value="-price">Prix : décroissant</mat-option>
+                  <mat-option value="name">Nom : A-Z</mat-option>
+                  <mat-option value="-name">Nom : Z-A</mat-option>
                 </mat-select>
               </mat-form-field>
             </div>
 
-            <button mat-raised-button color="primary" type="submit" [disabled]="loading$ | async">
+            <button mat-raised-button color="primary" type="submit" [disabled]="loading$ | async" class="apply-filters-btn">
               @if (loading$ | async) {
                 <mat-spinner diameter="20" class="inline-spinner"></mat-spinner>
               } @else {
-                Load Products
+                <ng-container>
+                  <mat-icon>search</mat-icon>
+                  Appliquer les filtres
+                </ng-container>
               }
             </button>
           </form>
@@ -84,61 +98,70 @@ import { Product } from '../../../mocks/data';
           @if (error$ | async; as error) {
             <div class="error-message">{{ error }}</div>
           }
-
-          @if (count$ | async; as count) {
-            <div class="count-info">
-              <mat-chip>Total: {{ count }} products</mat-chip>
-            </div>
-          }
-
-          @if (loading$ | async) {
-            <div class="loading-container">
-              <mat-spinner></mat-spinner>
-            </div>
-          } @else if (products$ | async; as products) {
-            @if (products.length === 0) {
-              <p class="no-products">No products found.</p>
-            } @else {
-              <table mat-table [dataSource]="products" class="products-table">
-                <ng-container matColumnDef="id">
-                  <th mat-header-cell *matHeaderCellDef>ID</th>
-                  <td mat-cell *matCellDef="let product">{{ product.id }}</td>
-                </ng-container>
-
-                <ng-container matColumnDef="name">
-                  <th mat-header-cell *matHeaderCellDef>Name</th>
-                  <td mat-cell *matCellDef="let product">{{ product.name }}</td>
-                </ng-container>
-
-                <ng-container matColumnDef="price">
-                  <th mat-header-cell *matHeaderCellDef>Price</th>
-                  <td mat-cell *matCellDef="let product">€{{ product.price }}</td>
-                </ng-container>
-
-                <ng-container matColumnDef="created_at">
-                  <th mat-header-cell *matHeaderCellDef>Created</th>
-                  <td mat-cell *matCellDef="let product">{{ product.created_at | date: 'short' }}</td>
-                </ng-container>
-
-                <tr mat-header-row *matHeaderRowDef="displayedColumns"></tr>
-                <tr mat-row *matRowDef="let row; columns: displayedColumns"></tr>
-              </table>
-            }
-          }
         </mat-card-content>
       </mat-card>
+
+      @if (loading$ | async) {
+        <div class="loading-container">
+          <mat-spinner></mat-spinner>
+        </div>
+      } @else if (productsWithRating$ | async; as products) {
+        @if (products.length === 0) {
+          <div class="no-products">
+            <mat-icon>inventory_2</mat-icon>
+            <p>Aucun produit trouvé.</p>
+          </div>
+        } @else {
+          <div class="products-grid">
+            @for (product of products; track product.id) {
+              <app-product-card
+                [productId]="product.id"
+                [name]="product.name"
+                [price]="product.price"
+                [image]="product.image || ''"
+                [avgRating]="product.avgRating"
+                [onAddToCartClick]="addToCart"
+              />
+            }
+          </div>
+        }
+      }
     </div>
   `,
   styles: [
     `
       .products-container {
         padding: 2rem;
-        max-width: 1200px;
+        max-width: 1400px;
         margin: 0 auto;
       }
 
-      .filters-form {
+      .page-header {
         margin-bottom: 2rem;
+      }
+
+      .page-header h1 {
+        margin: 0 0 0.5rem 0;
+        font-size: 2rem;
+        font-weight: 600;
+        color: #1a1038;
+      }
+
+      .product-count {
+        margin: 0;
+        color: #666;
+        font-size: 0.95rem;
+      }
+
+      .filters-card {
+        margin-bottom: 2rem;
+        background: white;
+        border-radius: 12px;
+        box-shadow: 0 2px 8px rgba(0, 0, 0, 0.08);
+      }
+
+      .filters-form {
+        margin-bottom: 0;
       }
 
       .filters-grid {
@@ -154,8 +177,13 @@ import { Product } from '../../../mocks/data';
         font-size: 0.875rem;
       }
 
-      .count-info {
-        margin: 1rem 0;
+      .apply-filters-btn {
+        margin-top: 1rem;
+        padding: 0.75rem 1.5rem;
+      }
+
+      .apply-filters-btn mat-icon {
+        margin-right: 0.5rem;
       }
 
       .loading-container {
@@ -170,9 +198,37 @@ import { Product } from '../../../mocks/data';
         color: #666;
       }
 
-      .products-table {
-        width: 100%;
-        margin-top: 1rem;
+      .products-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+        gap: 1.5rem;
+        margin-top: 2rem;
+      }
+
+      .no-products {
+        text-align: center;
+        padding: 4rem 2rem;
+        color: #666;
+      }
+
+      .no-products mat-icon {
+        font-size: 64px;
+        width: 64px;
+        height: 64px;
+        color: #ccc;
+        margin-bottom: 1rem;
+      }
+
+      .no-products p {
+        font-size: 1.1rem;
+        margin: 0;
+      }
+
+      @media (max-width: 768px) {
+        .products-grid {
+          grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+          gap: 1rem;
+        }
       }
 
       .inline-spinner {
@@ -184,22 +240,39 @@ import { Product } from '../../../mocks/data';
 })
 export class ProductsPageComponent implements OnInit {
   page = 1;
-  pageSize = 10;
+  pageSize = 12;
   minRating = 0;
   ordering = '-created_at';
 
-  displayedColumns: string[] = ['id', 'name', 'price', 'created_at'];
-
   products$: Observable<Product[]>;
+  productsWithRating$: Observable<Array<Product & { avgRating: number | null }>>;
   count$: Observable<number>;
   loading$: Observable<boolean>;
   error$: Observable<string | null>;
 
-  constructor(private store: Store) {
+  constructor(private store: Store, private snackBar: MatSnackBar) {
     this.products$ = this.store.select(selectProducts);
+    this.productsWithRating$ = this.products$.pipe(
+      map((products) =>
+        products.map((product) => ({
+          ...product,
+          avgRating: product.ratings && product.ratings.length > 0
+            ? product.ratings.reduce((sum, r) => sum + r.value, 0) / product.ratings.length
+            : null,
+        }))
+      )
+    );
     this.count$ = this.store.select(selectProductsCount);
     this.loading$ = this.store.select(selectProductsLoading);
     this.error$ = this.store.select(selectProductsError);
+  }
+
+  addToCart(productId: number): void {
+    const product = products.find((p) => p.id === productId);
+    if (product) {
+      this.store.dispatch(addItem({ product, quantity: 1 }));
+      this.snackBar.open(`${product.name} ajouté au panier`, 'Fermer', { duration: 3000 });
+    }
   }
 
   ngOnInit(): void {

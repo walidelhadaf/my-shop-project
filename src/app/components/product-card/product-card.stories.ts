@@ -6,9 +6,10 @@ const meta: Meta<ProductCardComponent> = {
   title: 'Shop/ProductCard',
   tags: ['autodocs'],
   argTypes: {
+    productId: { control: 'number' },
     name: { control: 'text' },
     price: { control: 'number' },
-    created_at: { control: 'text' },
+    image: { control: 'text' },
     avgRating: { control: 'number' },
   },
 };
@@ -18,27 +19,30 @@ type Story = StoryObj<ProductCardComponent>;
 
 export const Default: Story = {
   args: {
-    name: 'Stylo Bleu',
+    productId: 1,
+    name: 'Stylo Bleu Premium',
     price: 2.5,
-    created_at: '2025-01-10T10:00:00Z',
+    image: 'https://images.unsplash.com/photo-1583484963886-cce2f1c1b6b0?w=400&h=400&fit=crop',
     avgRating: 4.0,
   },
 };
 
 export const WithoutRating: Story = {
   args: {
+    productId: 2,
     name: 'Cahier A5',
     price: 3.9,
-    created_at: '2025-02-01T09:30:00Z',
+    image: 'https://images.unsplash.com/photo-1544947950-fa07a98d237f?w=400&h=400&fit=crop',
     avgRating: null,
   },
 };
 
 export const HighRating: Story = {
   args: {
+    productId: 12,
     name: 'Trousse Bleue',
     price: 6.5,
-    created_at: '2025-03-25T13:00:00Z',
+    image: 'https://images.unsplash.com/photo-1628191010213-4cbb33e8e0e1?w=400&h=400&fit=crop',
     avgRating: 5.0,
   },
 };

@@ -15,17 +15,20 @@
 
       <nav class="app-nav">
         <a routerLink="/app/products" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Catalogue</a>
+        <a routerLink="/app/orders" routerLinkActive="active">Mes commandes</a>
+        <a routerLink="/app/orders/track" routerLinkActive="active">Suivi de commande</a>
         <a routerLink="/app/rating" routerLinkActive="active">Avis clients</a>
         <a routerLink="/dev" routerLinkActive="active">Zone dev</a>
       </nav>
 
       <div class="header-actions">
+        <app-cart-icon></app-cart-icon>
         <button type="button" class="secondary-cta" (click)="logout()">Logout</button>
         <button type="button" class="primary-cta" routerLink="/app/products">
           Découvrir la boutique
         </button>
       </div>
-    </header>
+</header>
   }
 
   <main class="app-main" [class.app-main--full]="!(isAuthenticated$ | async)">

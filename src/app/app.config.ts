@@ -13,8 +13,11 @@ import { provideStoreDevtools } from '@ngrx/store-devtools';
 import { routes } from './app.routes';
 import { authReducer } from './state/auth/auth.reducer';
 import { productsReducer } from './state/products/products.reducer';
+import { cartReducer } from './state/cart/cart.reducer';
+import { ordersReducer } from './state/orders/orders.reducer';
 import { AuthEffects } from './state/auth/auth.effects';
 import { ProductsEffects } from './state/products/products.effects';
+import { OrdersEffects } from './state/orders/orders.effects';
 import { authInterceptor } from './interceptors/auth.interceptor';
 
 export const appConfig: ApplicationConfig = {
@@ -27,8 +30,10 @@ export const appConfig: ApplicationConfig = {
     provideStore({
       auth: authReducer,
       products: productsReducer,
+      cart: cartReducer,
+      orders: ordersReducer,
     }),
-    provideEffects([AuthEffects, ProductsEffects]),
+    provideEffects([AuthEffects, ProductsEffects, OrdersEffects]),
     provideStoreDevtools({ maxAge: 25 }),
   ],
 };
