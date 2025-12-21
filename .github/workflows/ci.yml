@@ -16,16 +16,34 @@ jobs:
       - name: Checkout code
         uses: actions/checkout@v4
 
+      - name: Verify repository structure
+        run: |
+          echo "Current directory: $(pwd)"
+          echo "Listing files:"
+          ls -la
+          echo "Checking for package.json:"
+          test -f package.json && echo "✅ package.json found" || echo "❌ package.json NOT found"
+          echo "Checking for .npmrc:"
+          test -f .npmrc && echo "✅ .npmrc found" || echo "⚠️ .npmrc NOT found"
+          if [ -f package.json ]; then
+            echo "package.json content (first 20 lines):"
+            head -20 package.json
+          fi
+
       - name: Setup Node.js
         uses: actions/setup-node@v4
         with:
           node-version: '18'
-          cache: 'npm'
 
       - name: Install dependencies
         run: |
+          echo "Node version: $(node --version)"
+          echo "NPM version: $(npm --version)"
+          echo "Working directory: $(pwd)"
+          echo "Checking .npmrc file..."
+          cat .npmrc || echo "No .npmrc file found"
           echo "Installing dependencies..."
-          npm ci || npm install
+          npm install --legacy-peer-deps --no-audit --no-fund --verbose
           echo "Dependencies installed successfully"
         continue-on-error: false
 
