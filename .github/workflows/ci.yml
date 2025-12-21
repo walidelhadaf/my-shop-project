@@ -21,7 +21,9 @@ jobs:
           node-version: '18'
 
       - name: Install dependencies
-        run: npm install
+        run: |
+          rm -f package-lock.json || true
+          npm install --legacy-peer-deps
 
       - name: Lint
         run: npm run lint
