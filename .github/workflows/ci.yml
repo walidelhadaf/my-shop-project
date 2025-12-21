@@ -25,8 +25,9 @@ jobs:
       - name: Install dependencies
         run: |
           echo "Installing dependencies..."
-          npm install --legacy-peer-deps
+          npm ci || npm install
           echo "Dependencies installed successfully"
+        continue-on-error: false
 
       - name: Verify installation
         run: |
