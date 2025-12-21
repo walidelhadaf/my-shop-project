@@ -13,22 +13,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout code
-        uses: actions/checkout@v4
-
-      - name: Verify repository structure
-        run: |
-          echo "Current directory: $(pwd)"
-          echo "Listing files:"
-          ls -la
-          echo "Checking for package.json:"
-          test -f package.json && echo "✅ package.json found" || echo "❌ package.json NOT found"
-          echo "Checking for .npmrc:"
-          test -f .npmrc && echo "✅ .npmrc found" || echo "⚠️ .npmrc NOT found"
-          if [ -f package.json ]; then
-            echo "package.json content (first 20 lines):"
-            head -20 package.json
-          fi
+      - uses: actions/checkout@v4
 
       - name: Setup Node.js
         uses: actions/setup-node@v4
@@ -36,31 +21,13 @@ jobs:
           node-version: '18'
 
       - name: Install dependencies
-        run: |
-          echo "Node version: $(node --version)"
-          echo "NPM version: $(npm --version)"
-          echo "Working directory: $(pwd)"
-          echo "Checking .npmrc file..."
-          cat .npmrc || echo "No .npmrc file found"
-          echo "Installing dependencies..."
-          npm install --legacy-peer-deps --no-audit --no-fund --verbose
-          echo "Dependencies installed successfully"
-        continue-on-error: false
-
-      - name: Verify installation
-        run: |
-          npm list --depth=0 || true
-          echo "Node version: $(node --version)"
-          echo "NPM version: $(npm --version)"
+        run: npm install
 
       - name: Lint
         run: npm run lint
 
-      - name: Run unit tests
+      - name: Run tests
         run: npm test -- --watch=false --browsers=ChromeHeadless
-        env:
-          CI: true
-          CHROME_BIN: /usr/bin/google-chrome
 
       - name: Build
         run: npm run build
