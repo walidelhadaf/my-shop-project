@@ -4,6 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { Router, RouterModule } from '@angular/router';
 import { Store } from '@ngrx/store';
 import { Observable } from 'rxjs';
+import { map } from 'rxjs/operators';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
 import { MatStepperModule, MatStepper } from '@angular/material/stepper';
@@ -12,6 +13,7 @@ import { MatInputModule } from '@angular/material/input';
 import { MatIconModule } from '@angular/material/icon';
 import { MatProgressSpinnerModule } from '@angular/material/progress-spinner';
 import { MatSnackBar, MatSnackBarModule } from '@angular/material/snack-bar';
+import { NotificationService } from '../../services/notification.service';
 import { selectCartItems, selectCartTotal } from '../../state/cart/cart.selectors';
 import { clearCart, removeItem, updateQuantity, CartItem } from '../../state/cart/cart.actions';
 import { saveOrder } from '../../state/orders/orders.actions';
@@ -70,19 +72,36 @@ interface AddressForm {
                 </div>
 
                 <mat-card class="summary-card">
-                <div class="summary-line">
-                  <span>Sous-total:</span>
-                  <strong>€{{ cartTotal$ | async | number: '1.2-2' }}</strong>
-                </div>
-                <div class="summary-line">
-                  <span>Livraison:</span>
-                  <span>Gratuite</span>
-                </div>
-                <div class="summary-total">
-                  <span>Total:</span>
-                  <strong>€{{ cartTotal$ | async | number: '1.2-2' }}</strong>
-                </div>
-              </mat-card>
+                  <mat-card-header>
+                    <mat-card-title>Récapitulatif de la commande</mat-card-title>
+                  </mat-card-header>
+                  <mat-card-content>
+                    <div class="summary-line">
+                      <span>Sous-total:</span>
+                      <span>€{{ getSubtotal() | async | number: '1.2-2' }}</span>
+                    </div>
+                    @if (getDiscount() | async; as discount) {
+                      @if (discount > 0) {
+                        <div class="summary-line discount">
+                          <span>Remise:</span>
+                          <span>-€{{ discount | number: '1.2-2' }}</span>
+                        </div>
+                      }
+                    }
+                    <div class="summary-line">
+                      <span>Livraison:</span>
+                      <span>€{{ getShipping() | async | number: '1.2-2' }}</span>
+                    </div>
+                    <div class="summary-line">
+                      <span>TVA (20%):</span>
+                      <span>€{{ getTax() | async | number: '1.2-2' }}</span>
+                    </div>
+                    <div class="summary-total">
+                      <span>Total:</span>
+                      <strong>€{{ getTotal() | async | number: '1.2-2' }}</strong>
+                    </div>
+                  </mat-card-content>
+                </mat-card>
 
                 <div class="step-actions">
                   <button mat-button routerLink="/app/cart">Retour au panier</button>
@@ -204,10 +223,30 @@ interface AddressForm {
                 </mat-card>
 
                 <mat-card class="preview-card">
-                  <h3>Total</h3>
+                  <h3>Récapitulatif</h3>
+                  <div class="summary-line">
+                    <span>Sous-total:</span>
+                    <span>€{{ getSubtotal() | async | number: '1.2-2' }}</span>
+                  </div>
+                  @if (getDiscount() | async; as discount) {
+                    @if (discount > 0) {
+                      <div class="summary-line discount">
+                        <span>Remise:</span>
+                        <span>-€{{ discount | number: '1.2-2' }}</span>
+                      </div>
+                    }
+                  }
+                  <div class="summary-line">
+                    <span>Livraison:</span>
+                    <span>€{{ getShipping() | async | number: '1.2-2' }}</span>
+                  </div>
+                  <div class="summary-line">
+                    <span>TVA (20%):</span>
+                    <span>€{{ getTax() | async | number: '1.2-2' }}</span>
+                  </div>
                   <div class="summary-total">
                     <span>Total:</span>
-                    <strong>€{{ cartTotal$ | async | number: '1.2-2' }}</strong>
+                    <strong>€{{ getTotal() | async | number: '1.2-2' }}</strong>
                   </div>
                 </mat-card>
 
@@ -264,9 +303,14 @@ interface AddressForm {
       .summary-line {
         display: flex;
         justify-content: space-between;
-        margin-bottom: 1rem;
-        padding-bottom: 1rem;
-        border-bottom: 1px solid #eee;
+        margin-bottom: 0.75rem;
+        color: #6a588a;
+        font-size: 0.95rem;
+      }
+
+      .summary-line.discount {
+        color: #4caf50;
+        font-weight: 500;
       }
 
       .summary-total {
@@ -380,7 +424,8 @@ export class CheckoutPageComponent implements OnInit {
     private store: Store,
     private router: Router,
     private http: HttpClient,
-    private snackBar: MatSnackBar
+    private snackBar: MatSnackBar,
+    private notificationService: NotificationService
   ) {
     this.cartItems$ = this.store.select(selectCartItems);
     this.cartTotal$ = this.store.select(selectCartTotal);
@@ -392,6 +437,45 @@ export class CheckoutPageComponent implements OnInit {
         this.router.navigate(['/app/cart']);
       }
     });
+  }
+
+  getSubtotal(): Observable<number> {
+    return this.cartTotal$;
+  }
+
+  getDiscount(): Observable<number> {
+    // Pas de remise pour l'instant, peut être ajouté plus tard
+    return this.cartTotal$.pipe(map(() => 0));
+  }
+
+  getShipping(): Observable<number> {
+    // Livraison gratuite au-dessus de 50€, sinon 5€
+    return this.cartTotal$.pipe(
+      map((total) => {
+        return total >= 50 ? 0 : 5;
+      })
+    );
+  }
+
+  getTax(): Observable<number> {
+    // TVA de 20% sur le sous-total
+    return this.cartTotal$.pipe(
+      map((subtotal) => {
+        return subtotal * 0.2;
+      })
+    );
+  }
+
+  getTotal(): Observable<number> {
+    // Total = sous-total - remise + shipping + taxe
+    return this.cartTotal$.pipe(
+      map((subtotal) => {
+        const discount = 0; // Pas de remise pour l'instant
+        const shipping = subtotal >= 50 ? 0 : 5;
+        const tax = subtotal * 0.2;
+        return subtotal - discount + shipping + tax;
+      })
+    );
   }
 
   updateItemQuantity(productId: number, quantity: number): void {
@@ -448,13 +532,12 @@ export class CheckoutPageComponent implements OnInit {
 
           this.store.dispatch(saveOrder({ order }));
           this.store.dispatch(clearCart());
-          this.snackBar.open('Commande confirmée avec succès !', 'Fermer', { duration: 5000 });
+          this.notificationService.success('Commande confirmée avec succès !', 'Fermer', 5000);
         },
         error: (error) => {
           this.isSubmitting = false;
-          this.snackBar.open('Erreur lors de la commande. Veuillez réessayer.', 'Fermer', {
-            duration: 5000,
-          });
+          const errorMessage = error.error?.message || 'Erreur lors de la commande. Veuillez réessayer.';
+          this.notificationService.error(errorMessage, 'Réessayer', 5000);
         },
       });
     }).unsubscribe();

@@ -83,8 +83,32 @@ import { HttpClient } from '@angular/common/http';
           </mat-card>
         </div>
       } @else {
-        <div class="loading-container">
-          <p>Chargement du produit...</p>
+        <div class="product-details-content">
+          <button mat-button routerLink="/app/products" class="back-button">
+            <mat-icon>arrow_back</mat-icon>
+            Retour aux produits
+          </button>
+
+          <mat-card class="product-details-card skeleton-card">
+            <div class="product-header-skeleton">
+              <div class="skeleton-title"></div>
+              <div class="skeleton-price"></div>
+            </div>
+
+            <div class="product-info-skeleton">
+              @for (item of [1,2,3,4]; track item) {
+                <div class="info-item-skeleton">
+                  <div class="skeleton-label"></div>
+                  <div class="skeleton-value"></div>
+                </div>
+              }
+            </div>
+
+            <div class="add-to-cart-section-skeleton">
+              <div class="skeleton-field"></div>
+              <div class="skeleton-button"></div>
+            </div>
+          </mat-card>
         </div>
       }
     </div>
@@ -177,10 +201,112 @@ import { HttpClient } from '@angular/common/http';
         font-size: 1rem;
       }
 
-      .loading-container {
-        text-align: center;
-        padding: 4rem;
-        color: #666;
+      .skeleton-card {
+        animation: pulse 1.5s ease-in-out infinite;
+      }
+
+      .product-header-skeleton {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        margin-bottom: 2rem;
+        padding-bottom: 1.5rem;
+        border-bottom: 2px solid #eee;
+      }
+
+      .skeleton-title {
+        width: 300px;
+        height: 32px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s ease-in-out infinite;
+        border-radius: 4px;
+      }
+
+      .skeleton-price {
+        width: 100px;
+        height: 32px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s ease-in-out infinite;
+        border-radius: 4px;
+      }
+
+      .product-info-skeleton {
+        display: flex;
+        flex-direction: column;
+        gap: 1rem;
+        margin-bottom: 2rem;
+      }
+
+      .info-item-skeleton {
+        display: flex;
+        justify-content: space-between;
+        padding: 0.75rem;
+        background: #f9f9f9;
+        border-radius: 8px;
+      }
+
+      .skeleton-label {
+        width: 120px;
+        height: 20px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s ease-in-out infinite;
+        border-radius: 4px;
+      }
+
+      .skeleton-value {
+        width: 80px;
+        height: 20px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s ease-in-out infinite;
+        border-radius: 4px;
+      }
+
+      .add-to-cart-section-skeleton {
+        display: flex;
+        gap: 1rem;
+        align-items: flex-end;
+        padding-top: 1.5rem;
+        border-top: 2px solid #eee;
+      }
+
+      .skeleton-field {
+        width: 120px;
+        height: 56px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s ease-in-out infinite;
+        border-radius: 4px;
+      }
+
+      .skeleton-button {
+        flex: 1;
+        height: 56px;
+        background: linear-gradient(90deg, #f0f0f0 25%, #e0e0e0 50%, #f0f0f0 75%);
+        background-size: 200% 100%;
+        animation: loading 1.5s ease-in-out infinite;
+        border-radius: 4px;
+      }
+
+      @keyframes loading {
+        0% {
+          background-position: 200% 0;
+        }
+        100% {
+          background-position: -200% 0;
+        }
+      }
+
+      @keyframes pulse {
+        0%, 100% {
+          opacity: 1;
+        }
+        50% {
+          opacity: 0.8;
+        }
       }
 
       @media (max-width: 768px) {

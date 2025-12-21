@@ -4,10 +4,13 @@ import { catchError, map, switchMap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import * as ProductsActions from './products.actions';
 import { ShopApiService } from '../../services/shop-api.service';
+import { NotificationService } from '../../services/notification.service';
 
 @Injectable()
 export class ProductsEffects {
   private apiService = inject(ShopApiService);
+  private notificationService = inject(NotificationService);
+
   loadProducts$ = createEffect(() => {
     const actions$ = inject(Actions);
     return actions$.pipe(
@@ -15,7 +18,11 @@ export class ProductsEffects {
       switchMap((query) =>
         this.apiService.getProducts(query).pipe(
           map((data) => ProductsActions.loadProductsSuccess({ data })),
-          catchError((error) => of(ProductsActions.loadProductsFailure({ error: error.message || 'Failed to load products' })))
+          catchError((error) => {
+            const errorMessage = error.message || 'Erreur lors du chargement des produits.';
+            this.notificationService.error(errorMessage, 'Réessayer');
+            return of(ProductsActions.loadProductsFailure({ error: errorMessage }));
+          })
         )
       )
     );

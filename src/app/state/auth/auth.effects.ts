@@ -1,21 +1,31 @@
 import { Injectable, inject } from '@angular/core';
 import { Actions, createEffect, ofType } from '@ngrx/effects';
-import { catchError, map, switchMap } from 'rxjs/operators';
+import { catchError, map, switchMap, tap } from 'rxjs/operators';
 import { of } from 'rxjs';
 import * as AuthActions from './auth.actions';
 import { ShopApiService } from '../../services/shop-api.service';
+import { NotificationService } from '../../services/notification.service';
 
 @Injectable()
 export class AuthEffects {
   private apiService = inject(ShopApiService);
+  private notificationService = inject(NotificationService);
+
   login$ = createEffect(() => {
     const actions$ = inject(Actions);
     return actions$.pipe(
       ofType(AuthActions.login),
       switchMap(({ username, password }) =>
         this.apiService.login(username, password).pipe(
-          map((response) => AuthActions.loginSuccess({ access: response.access, refresh: response.refresh })),
-          catchError((error) => of(AuthActions.loginFailure({ error: error.message || 'Login failed' })))
+          map((response) => {
+            this.notificationService.success('Connexion réussie !', 'Fermer');
+            return AuthActions.loginSuccess({ access: response.access, refresh: response.refresh });
+          }),
+          catchError((error) => {
+            const errorMessage = error.message || 'Échec de la connexion. Veuillez vérifier vos identifiants.';
+            this.notificationService.error(errorMessage);
+            return of(AuthActions.loginFailure({ error: errorMessage }));
+          })
         )
       )
     );

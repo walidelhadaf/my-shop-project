@@ -4,3 +4,28 @@
 
 html, body { height: 100%; }
 body { margin: 0; font-family: Roboto, "Helvetica Neue", sans-serif; }
+
+/* Notification styles */
+.notification-snackbar {
+  font-size: 14px;
+}
+
+.notification-snackbar.notification-success {
+  background-color: #4caf50 !important;
+  color: white !important;
+}
+
+.notification-snackbar.notification-error {
+  background-color: #f44336 !important;
+  color: white !important;
+}
+
+.notification-snackbar.notification-warning {
+  background-color: #ff9800 !important;
+  color: white !important;
+}
+
+.notification-snackbar.notification-info {
+  background-color: #2196f3 !important;
+  color: white !important;
+}
