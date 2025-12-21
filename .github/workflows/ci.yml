@@ -9,7 +9,7 @@ on:
       - main
 
 jobs:
-  build:
+  test:
     runs-on: ubuntu-latest
 
     steps:
@@ -22,21 +22,27 @@ jobs:
 
       - name: Install dependencies
         run: |
-          set -e
-          npm install --legacy-peer-deps 2>&1 | tee install.log || {
-            echo "=== INSTALLATION FAILED ==="
-            echo "Last 50 lines of error:"
-            tail -50 install.log || cat install.log
+          echo "Starting installation..."
+          npm install --legacy-peer-deps || {
+            echo "Installation failed, checking error..."
             exit 1
           }
+          echo "Installation completed"
+          echo "Verifying installation..."
+          test -d node_modules && echo "✅ node_modules exists" || (echo "❌ node_modules missing" && exit 1)
+          echo "Checking npm scripts..."
+          npm run || echo "npm run check"
+          echo "Node modules size:"
+          du -sh node_modules || echo "Cannot check size"
 
       - name: Lint
         run: npm run lint
-        continue-on-error: true
+        working-directory: .
 
       - name: Run tests
         run: npm test -- --watch=false --browsers=ChromeHeadless
-        continue-on-error: true
+        working-directory: .
 
       - name: Build
         run: npm run build
+        working-directory: .
